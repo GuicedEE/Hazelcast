@@ -250,12 +250,7 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
 
     static String envClient(String property, String defaultValue)
     {
-        String value = Environment.getSystemPropertyOrEnvironment("HAZELCAST_CLIENT_" + property, null);
-        if (value != null && !value.isBlank())
-        {
-            return value;
-        }
-        return defaultValue;
+        return Environment.getSystemPropertyOrEnvironment("HAZELCAST_CLIENT_" + property, defaultValue);
     }
 
     @Override

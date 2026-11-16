@@ -303,12 +303,7 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
      */
     static String env(String property, String defaultValue)
     {
-        String value = Environment.getSystemPropertyOrEnvironment("HAZELCAST_" + property, null);
-        if (value != null && !value.isBlank())
-        {
-            return value;
-        }
-        return defaultValue;
+        return Environment.getSystemPropertyOrEnvironment("HAZELCAST_" + property, defaultValue);
     }
 
     @Override
