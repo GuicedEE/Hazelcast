@@ -1,7 +1,5 @@
 package com.guicedee.guicedhazelcast.services;
 
-import com.guicedee.client.utils.ClassLoading;
-
 import com.google.common.base.Strings;
 import com.guicedee.client.Environment;
 import com.guicedee.client.IGuiceContext;
@@ -14,8 +12,6 @@ import com.hazelcast.client.config.ClientConfig;
 import com.hazelcast.client.config.ClientConnectionStrategyConfig;
 import com.hazelcast.client.config.ConnectionRetryConfig;
 import com.hazelcast.core.HazelcastInstance;
-import io.github.classgraph.ClassInfoList;
-import io.github.classgraph.ScanResult;
 import io.vertx.core.Future;
 import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
@@ -39,11 +35,18 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
     @Override
     public List<Future<Boolean>> onStartup()
     {
-        discoverClientOptions(IGuiceContext.instance().getScanResult());
-        boolean intentional = clientOptions != null || !IGuiceContext.instance().getLoader(
-                IGuicedHazelcastClientConfig.class, true, ServiceLoader.load(IGuicedHazelcastClientConfig.class)).isEmpty();
-        if (!Boolean.parseBoolean(Environment.getSystemPropertyOrEnvironment("HAZELCAST_CLIENT_ENABLED", Boolean.toString(intentional))))
+        String enabled = Environment.getSystemPropertyOrEnvironment("HAZELCAST_CLIENT_ENABLED");
+        if (enabled != null && !Boolean.parseBoolean(enabled)) {
             return List.of(Future.succeededFuture(true));
+        }
+
+        HazelcastClientOptions options = HazelcastOptionDiscovery.find(HazelcastClientOptions.class, false)
+                .map(this::wrapClientOptions).orElse(null);
+        clientOptions = options;
+        if (enabled == null && options == null && IGuiceContext.instance().getLoader(
+                IGuicedHazelcastClientConfig.class, true, ServiceLoader.load(IGuicedHazelcastClientConfig.class)).isEmpty()) {
+            return List.of(Future.succeededFuture(true));
+        }
         if (clientInstance != null)
         {
             return List.of(Future.succeededFuture(true));
@@ -55,13 +58,9 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
 
         return List.of(
                 VertXPreStartup.getVertx().executeBlocking(() -> {
-                    // Scan for @HazelcastClientOptions
-                    ScanResult scanResult = IGuiceContext.instance().getScanResult();
-                    discoverClientOptions(scanResult);
-
-                    if (clientOptions != null)
+                    if (options != null)
                     {
-                        applyClientOptions(config, clientOptions);
+                        applyClientOptions(config, options);
                     }
                     else
                     {
@@ -114,43 +113,6 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
                     return true;
                 })
         );
-    }
-
-    private void discoverClientOptions(ScanResult scanResult)
-    {
-        // Check classes
-        ClassInfoList annotatedClasses = scanResult.getClassesWithAnnotation(HazelcastClientOptions.class);
-        for (var ci : annotatedClasses)
-        {
-            var ann = ClassLoading.loadClass(ci).getAnnotation(HazelcastClientOptions.class);
-            if (ann != null)
-            {
-                clientOptions = wrapClientOptions(ann);
-                log.debug("Found @HazelcastClientOptions on class: {}", ci.getName());
-                return;
-            }
-        }
-
-        // Check package-info
-        var packageInfoList = scanResult.getPackageInfo();
-        if (packageInfoList != null)
-        {
-            for (var pkgInfo : packageInfoList)
-            {
-                try
-                {
-                    Class<?> pkgClass = Class.forName(pkgInfo.getName() + ".package-info");
-                    var ann = pkgClass.getAnnotation(HazelcastClientOptions.class);
-                    if (ann != null)
-                    {
-                        clientOptions = wrapClientOptions(ann);
-                        log.debug("Found @HazelcastClientOptions on package: {}", pkgInfo.getName());
-                        return;
-                    }
-                }
-                catch (ClassNotFoundException ignored) {}
-            }
-        }
     }
 
     private HazelcastClientOptions wrapClientOptions(HazelcastClientOptions ann)

@@ -30,7 +30,7 @@ public class HazelcastBinderTest
         HazelcastPreStartup.config = isolated;
         HazelcastProperties.setStartLocal(true);
         System.setProperty("GROUP_NAME", "test");
-        IGuiceContext.registerModule("com.guicedee.guicedhazelcast.tests");
+        IGuiceContext.registerModule(HazelcastBinderTest.class);
         IGuiceContext.instance().inject();
     }
 

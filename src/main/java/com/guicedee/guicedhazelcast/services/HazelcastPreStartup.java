@@ -1,21 +1,16 @@
 package com.guicedee.guicedhazelcast.services;
 
-import com.guicedee.client.utils.ClassLoading;
-
 import com.guicedee.client.Environment;
 import com.guicedee.client.IGuiceContext;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.guicedhazelcast.HazelcastProperties;
 import com.guicedee.guicedhazelcast.HazelcastServerOptions;
-import com.guicedee.vertx.spi.VertXPreStartup;
 import com.hazelcast.config.Config;
 import com.hazelcast.config.InterfacesConfig;
 import com.hazelcast.config.JoinConfig;
 import com.hazelcast.config.NetworkConfig;
 import com.hazelcast.core.Hazelcast;
 import com.hazelcast.core.HazelcastInstance;
-import io.github.classgraph.ClassInfoList;
-import io.github.classgraph.ScanResult;
 import io.vertx.core.Future;
 import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
@@ -37,8 +32,8 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
     /** Prepare once, without depending on an already running Vert.x. */
     public static synchronized Config prepare() {
         if (config != null) return config;
-        var startup = new HazelcastPreStartup();
-        startup.discoverServerOptions(IGuiceContext.instance().getScanResult());
+        serverOptions = HazelcastOptionDiscovery.find(HazelcastServerOptions.class, true)
+                .map(HazelcastPreStartup::wrapServerOptions).orElse(null);
         Config prepared = io.vertx.spi.cluster.hazelcast.ConfigUtil.loadConfig();
         if (serverOptions != null) applyServerOptions(prepared, serverOptions);
         else {
@@ -97,48 +92,10 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
         } catch (Throwable failure) { return List.of(Future.failedFuture(failure)); }
     }
 
-    private void discoverServerOptions(ScanResult scanResult)
-    {
-        // Check classes
-        ClassInfoList annotatedClasses = scanResult.getClassesWithAnnotation(HazelcastServerOptions.class);
-        if (annotatedClasses.size() > 1) throw new IllegalStateException("Only one @HazelcastServerOptions class may be defined");
-        for (var ci : annotatedClasses)
-        {
-            var ann = ClassLoading.loadClass(ci).getAnnotation(HazelcastServerOptions.class);
-            if (ann != null)
-            {
-                serverOptions = wrapServerOptions(ann);
-                log.debug("Found @HazelcastServerOptions on class: {}", ci.getName());
-                return;
-            }
-        }
-
-        // Check package-info
-        var packageInfoList = scanResult.getPackageInfo();
-        if (packageInfoList != null)
-        {
-            for (var pkgInfo : packageInfoList)
-            {
-                try
-                {
-                    Class<?> pkgClass = Class.forName(pkgInfo.getName() + ".package-info");
-                    var ann = pkgClass.getAnnotation(HazelcastServerOptions.class);
-                    if (ann != null)
-                    {
-                        serverOptions = wrapServerOptions(ann);
-                        log.debug("Found @HazelcastServerOptions on package: {}", pkgInfo.getName());
-                        return;
-                    }
-                }
-                catch (ClassNotFoundException ignored) {}
-            }
-        }
-    }
-
     /**
      * Wraps the annotation with environment variable resolution.
      */
-    private HazelcastServerOptions wrapServerOptions(HazelcastServerOptions ann)
+    private static HazelcastServerOptions wrapServerOptions(HazelcastServerOptions ann)
     {
         return new HazelcastServerOptions()
         {
