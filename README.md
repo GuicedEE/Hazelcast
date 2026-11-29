@@ -26,7 +26,7 @@ Built on [Hazelcast](https://hazelcast.com/) · [Vert.x Hazelcast Cluster Manage
 <summary>Gradle (Kotlin DSL)</summary>
 
 ```kotlin
-implementation("guiced.net:hazelcast:2.6.0")
+implementation("guiced.net:hazelcast:2.7.0-SNAPSHOT")
 ```
 </details>
 
