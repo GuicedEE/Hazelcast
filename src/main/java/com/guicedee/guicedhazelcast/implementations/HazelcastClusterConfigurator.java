@@ -24,31 +24,32 @@ import lombok.extern.log4j.Log4j2;
  * using the server config from {@link HazelcastPreStartup}.
  */
 @Log4j2
-public class HazelcastClusterConfigurator implements ClusterVertxConfigurator
-{
+public class HazelcastClusterConfigurator implements ClusterVertxConfigurator {
     private static volatile HazelcastClusterManager manager;
 
-    @Override public boolean enabled() { return HazelcastPreStartup.clusterEnabled(); }
+    @Override
+    public boolean enabled() {
+        return HazelcastPreStartup.clusterEnabled();
+    }
 
     public static com.hazelcast.core.HazelcastInstance member() {
-        var instance = HazelcastPreStartup.getInstance() != null ? HazelcastPreStartup.getInstance()
+        var instance = HazelcastPreStartup.getInstance() != null
+                ? HazelcastPreStartup.getInstance()
                 : manager == null ? null : manager.getHazelcastInstance();
         return instance != null && instance.getLifecycleService().isRunning() ? instance : null;
     }
 
     @Override
-    public ClusterManager getClusterManager()
-    {
-        if (HazelcastPreStartup.getInstance() != null)
-        {
+    public ClusterManager getClusterManager() {
+        if (HazelcastPreStartup.getInstance() != null) {
             log.info("Using existing Hazelcast instance for Vert.x cluster manager");
             return manager = new HazelcastClusterManager(HazelcastPreStartup.getInstance());
         }
 
         Config config = HazelcastPreStartup.prepare();
-        if (config != null)
-        {
-            log.info("Creating Vert.x Hazelcast cluster manager with server config (cluster={})",
+        if (config != null) {
+            log.info(
+                    "Creating Vert.x Hazelcast cluster manager with server config (cluster={})",
                     config.getClusterName());
             return manager = new HazelcastClusterManager(config);
         }
@@ -57,10 +58,8 @@ public class HazelcastClusterConfigurator implements ClusterVertxConfigurator
     }
 
     @Override
-    public VertxBuilder builder(VertxBuilder builder)
-    {
+    public VertxBuilder builder(VertxBuilder builder) {
         log.info("Configuring Vert.x with Hazelcast cluster manager");
         return ClusterVertxConfigurator.super.builder(builder);
     }
 }
-

@@ -17,8 +17,13 @@ final class HazelcastOptionDiscovery {
         }
 
         // ClassGraph ordered classes by name. Explicit SPI mode follows provider order.
-        var candidates = Discovery.isSpiOnly() ? classes.stream() : classes.stream().sorted(Comparator.comparing(Class::getName));
-        var classOption = candidates.map(type -> type.getAnnotation(annotation)).filter(Objects::nonNull).findFirst();
+        var candidates = Discovery.isSpiOnly()
+                ? classes.stream()
+                : classes.stream().sorted(Comparator.comparing(Class::getName));
+        var classOption = candidates
+                .map(type -> type.getAnnotation(annotation))
+                .filter(Objects::nonNull)
+                .findFirst();
         // With no matching class, the shared discovery API can supply a package declaration.
         return classOption.or(() -> Discovery.annotations(annotation).stream().findFirst());
     }

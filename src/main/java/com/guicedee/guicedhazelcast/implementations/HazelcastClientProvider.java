@@ -6,7 +6,8 @@ import com.guicedee.guicedhazelcast.services.HazelcastClientPreStartup;
 
 /** Supplies the lifecycle-owned client or member; injection never creates another instance. */
 public class HazelcastClientProvider implements Provider<HazelcastInstance> {
-    @Override public HazelcastInstance get() {
+    @Override
+    public HazelcastInstance get() {
         var client = HazelcastClientPreStartup.getClientInstance();
         if (client != null && client.getLifecycleService().isRunning()) return client;
         var member = HazelcastClusterConfigurator.member();

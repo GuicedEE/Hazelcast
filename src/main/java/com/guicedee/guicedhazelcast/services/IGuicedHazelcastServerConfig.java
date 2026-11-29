@@ -6,8 +6,7 @@ import com.hazelcast.config.Config;
 /**
  * SPI for configuring the Hazelcast server configuration.
  */
-public interface IGuicedHazelcastServerConfig<J extends IGuicedHazelcastServerConfig<J>> extends IDefaultService<J>
-{
+public interface IGuicedHazelcastServerConfig<J extends IGuicedHazelcastServerConfig<J>> extends IDefaultService<J> {
     /**
      * Customizes the Hazelcast server configuration.
      *

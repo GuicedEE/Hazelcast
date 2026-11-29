@@ -12,20 +12,51 @@ import java.util.Properties;
 final class OwnedHazelcastCachingProvider implements CachingProvider {
     private final HazelcastCachingProvider delegate = new HazelcastCachingProvider();
     private final HazelcastInstance instance;
-    OwnedHazelcastCachingProvider(HazelcastInstance instance) { this.instance = instance; }
+
+    OwnedHazelcastCachingProvider(HazelcastInstance instance) {
+        this.instance = instance;
+    }
+
     public CacheManager getCacheManager(URI uri, ClassLoader loader, Properties properties) {
         Properties owned = new Properties();
         if (properties != null) owned.putAll(properties);
         owned.putAll(HazelcastCachingProvider.propertiesByInstanceItself(instance));
         return delegate.getCacheManager(uri, loader, owned);
     }
-    public CacheManager getCacheManager(URI uri, ClassLoader loader) { return getCacheManager(uri, loader, null); }
-    public CacheManager getCacheManager() { return getCacheManager(getDefaultURI(), getDefaultClassLoader(), null); }
-    public URI getDefaultURI() { return delegate.getDefaultURI(); }
-    public ClassLoader getDefaultClassLoader() { return delegate.getDefaultClassLoader(); }
-    public Properties getDefaultProperties() { return HazelcastCachingProvider.propertiesByInstanceItself(instance); }
-    public boolean isSupported(OptionalFeature feature) { return delegate.isSupported(feature); }
-    public void close() { delegate.close(); }
-    public void close(ClassLoader loader) { delegate.close(loader); }
-    public void close(URI uri, ClassLoader loader) { delegate.close(uri, loader); }
+
+    public CacheManager getCacheManager(URI uri, ClassLoader loader) {
+        return getCacheManager(uri, loader, null);
+    }
+
+    public CacheManager getCacheManager() {
+        return getCacheManager(getDefaultURI(), getDefaultClassLoader(), null);
+    }
+
+    public URI getDefaultURI() {
+        return delegate.getDefaultURI();
+    }
+
+    public ClassLoader getDefaultClassLoader() {
+        return delegate.getDefaultClassLoader();
+    }
+
+    public Properties getDefaultProperties() {
+        return HazelcastCachingProvider.propertiesByInstanceItself(instance);
+    }
+
+    public boolean isSupported(OptionalFeature feature) {
+        return delegate.isSupported(feature);
+    }
+
+    public void close() {
+        delegate.close();
+    }
+
+    public void close(ClassLoader loader) {
+        delegate.close(loader);
+    }
+
+    public void close(URI uri, ClassLoader loader) {
+        delegate.close(uri, loader);
+    }
 }

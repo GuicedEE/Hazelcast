@@ -16,8 +16,7 @@ import java.lang.annotation.Target;
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.PACKAGE})
-public @interface HazelcastClientOptions
-{
+public @interface HazelcastClientOptions {
     // ── Cluster identity ──────────────────────────────
 
     /**
@@ -121,11 +120,9 @@ public @interface HazelcastClientOptions
      */
     String labels() default "";
 
-    enum ReconnectMode
-    {
+    enum ReconnectMode {
         OFF,
         ON,
         ASYNC
     }
 }
-

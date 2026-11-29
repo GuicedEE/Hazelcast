@@ -16,8 +16,7 @@ import java.lang.annotation.Target;
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.PACKAGE})
-public @interface HazelcastServerOptions
-{
+public @interface HazelcastServerOptions {
     // ── Cluster identity ──────────────────────────────
 
     /**
@@ -148,12 +147,10 @@ public @interface HazelcastServerOptions
      */
     int cpMemberCount() default 0;
 
-    enum JoinType
-    {
+    enum JoinType {
         MULTICAST,
         TCP,
         KUBERNETES,
         NONE
     }
 }
-

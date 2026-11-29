@@ -6,8 +6,7 @@ import com.hazelcast.client.config.ClientConfig;
 /**
  * SPI for configuring the Hazelcast client configuration.
  */
-public interface IGuicedHazelcastClientConfig<J extends IGuicedHazelcastClientConfig<J>> extends IDefaultService<J>
-{
+public interface IGuicedHazelcastClientConfig<J extends IGuicedHazelcastClientConfig<J>> extends IDefaultService<J> {
     /**
      * Customizes the Hazelcast client configuration.
      *
