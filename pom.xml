@@ -11,7 +11,7 @@
     <packaging>jar</packaging>
     <version>2.7.0-SNAPSHOT</version>
     <name>Guiced Hazelcast</name>
-    <description>Provides Hazelcast integration for GuicedEE with Vert.x cluster manager support, JCache, and distributed data structures</description>
+    <description>Provides Hazelcast integration for Guiced with Vert.x cluster manager support, JCache, and distributed data structures</description>
     <url>https://guicedee.com</url>
     <licenses>
         <license>

@@ -1,4 +1,4 @@
-name: GuicedEE Hazelcast
+name: Guiced Hazelcast
 on:
   workflow_dispatch:
     inputs:

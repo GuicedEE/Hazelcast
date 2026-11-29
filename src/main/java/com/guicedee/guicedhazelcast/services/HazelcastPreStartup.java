@@ -46,7 +46,7 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
         Set<IGuicedHazelcastServerConfig> hooks = IGuiceContext.instance().getLoader(
                 IGuicedHazelcastServerConfig.class, true, ServiceLoader.load(IGuicedHazelcastServerConfig.class));
         for (IGuicedHazelcastServerConfig<?> hook : hooks) prepared = hook.buildConfig(prepared);
-        // GuicedEE owns external members; Vert.x owns members created by its manager.
+        // Guiced owns external members; Vert.x owns members created by its manager.
         prepared.setProperty("hazelcast.shutdownhook.enabled", "false");
         prepared.getMemberAttributeConfig().setAttribute("__vertx.nodeId", java.util.UUID.randomUUID().toString());
         config = prepared;
