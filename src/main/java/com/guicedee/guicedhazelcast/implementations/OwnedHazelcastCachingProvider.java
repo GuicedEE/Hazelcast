@@ -2,6 +2,8 @@ package com.guicedee.guicedhazelcast.implementations;
 
 import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.cache.HazelcastCachingProvider;
+import com.hazelcast.cache.HazelcastMemberCachingProvider;
+import com.hazelcast.client.cache.impl.HazelcastClientCachingProvider;
 import javax.cache.CacheManager;
 import javax.cache.configuration.OptionalFeature;
 import javax.cache.spi.CachingProvider;
@@ -10,11 +12,12 @@ import java.util.Properties;
 
 /** Every JCache overload, including the annotation resolver's default, reuses the lifecycle owner. */
 final class OwnedHazelcastCachingProvider implements CachingProvider {
-    private final HazelcastCachingProvider delegate = new HazelcastCachingProvider();
+    private final CachingProvider delegate;
     private final HazelcastInstance instance;
 
-    OwnedHazelcastCachingProvider(HazelcastInstance instance) {
+    OwnedHazelcastCachingProvider(HazelcastInstance instance, boolean client) {
         this.instance = instance;
+        delegate = client ? new HazelcastClientCachingProvider(instance) : new HazelcastMemberCachingProvider();
     }
 
     public CacheManager getCacheManager(URI uri, ClassLoader loader, Properties properties) {

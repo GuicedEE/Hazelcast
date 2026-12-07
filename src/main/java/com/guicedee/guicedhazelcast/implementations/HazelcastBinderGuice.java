@@ -3,6 +3,7 @@ package com.guicedee.guicedhazelcast.implementations;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
 import com.guicedee.client.services.lifecycle.IGuiceModule;
+import com.guicedee.guicedhazelcast.services.HazelcastClientPreStartup;
 import com.hazelcast.core.HazelcastInstance;
 import javax.cache.CacheManager;
 import javax.cache.spi.CachingProvider;
@@ -17,7 +18,7 @@ public class HazelcastBinderGuice extends AbstractModule implements IGuiceModule
     @Override
     public boolean enabled() {
         return HazelcastClusterConfigurator.member() != null
-                || com.guicedee.guicedhazelcast.services.HazelcastClientPreStartup.getClientInstance() != null;
+                || HazelcastClientPreStartup.getClientInstance() != null;
     }
 
     @Override
@@ -26,7 +27,7 @@ public class HazelcastBinderGuice extends AbstractModule implements IGuiceModule
         System.setProperty("hazelcast.logging.type", "log4j2");
 
         var instance = new HazelcastClientProvider().get();
-        var provider = new OwnedHazelcastCachingProvider(instance);
+        var provider = new OwnedHazelcastCachingProvider(instance, instance == HazelcastClientPreStartup.getClientInstance());
         bind(CachingProvider.class).toInstance(provider);
         bind(CacheManager.class).toProvider(() -> provider.getCacheManager()).in(Singleton.class);
         bind(org.jsr107.ri.annotations.DefaultCacheResolverFactory.class)

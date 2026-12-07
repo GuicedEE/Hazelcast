@@ -30,6 +30,11 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
     @Getter
     private static HazelcastServerOptions serverOptions;
 
+    public static synchronized void resetConfiguration() {
+        serverOptions = null;
+        config = null;
+    }
+
     /** Prepare once, without depending on an already running Vert.x. */
     public static synchronized Config prepare() {
         if (config != null) return config;

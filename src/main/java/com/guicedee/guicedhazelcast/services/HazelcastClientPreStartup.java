@@ -33,6 +33,11 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
     @Getter
     private static HazelcastClientOptions clientOptions;
 
+    public static void resetConfiguration() {
+        clientOptions = null;
+        config = null;
+    }
+
     @Override
     public List<Future<Boolean>> onStartup() {
         String enabled = Environment.getSystemPropertyOrEnvironment("HAZELCAST_CLIENT_ENABLED");

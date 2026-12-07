@@ -27,6 +27,10 @@ import lombok.extern.log4j.Log4j2;
 public class HazelcastClusterConfigurator implements ClusterVertxConfigurator {
     private static volatile HazelcastClusterManager manager;
 
+    static void clearManager() {
+        manager = null;
+    }
+
     @Override
     public boolean enabled() {
         return HazelcastPreStartup.clusterEnabled();
