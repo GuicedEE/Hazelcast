@@ -24,6 +24,9 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
     @Getter
     public static HazelcastInstance instance;
 
+    /** True only for a member this lifecycle created; a caller-supplied instance is never shut down on destroy. */
+    public static volatile boolean instanceOwned;
+
     @Getter
     public static Config config;
 
@@ -103,7 +106,10 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
                 Thread.startVirtualThread(() -> {
                     try {
                         synchronized (HazelcastPreStartup.class) {
-                            if (instance == null) instance = Hazelcast.newHazelcastInstance(prepared);
+                            if (instance == null) {
+                                instance = Hazelcast.newHazelcastInstance(prepared);
+                                instanceOwned = true;
+                            }
                         }
                         result.complete(true);
                     } catch (Throwable failure) {
@@ -260,8 +266,8 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
         }
 
         // Also update HazelcastProperties for backward compat
-        HazelcastProperties.setGroupName(opts.clusterName());
-        HazelcastProperties.setStartLocal(opts.startLocal());
+        HazelcastProperties.setGroupNameForLifecycle(opts.clusterName());
+        HazelcastProperties.setStartLocalForLifecycle(opts.startLocal());
 
         // Network
         NetworkConfig network = config.getNetworkConfig();
@@ -271,7 +277,7 @@ public class HazelcastPreStartup implements IGuicePreStartup<HazelcastPreStartup
 
         if (!opts.publicAddress().isBlank()) {
             network.setPublicAddress(opts.publicAddress());
-            HazelcastProperties.setAddress(opts.publicAddress());
+            HazelcastProperties.setAddressForLifecycle(opts.publicAddress());
         }
 
         // Interfaces

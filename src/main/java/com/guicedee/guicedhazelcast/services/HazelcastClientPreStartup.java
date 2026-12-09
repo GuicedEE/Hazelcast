@@ -27,6 +27,9 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
     @Getter
     public static HazelcastInstance clientInstance;
 
+    /** True only for a client this lifecycle created; a caller-supplied or pre-existing client is never shut down on destroy. */
+    public static volatile boolean clientOwned;
+
     @Getter
     public static ClientConfig config;
 
@@ -77,10 +80,10 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
                 config.setProperty("hazelcast.client.event.thread.count", "5");
                 config.setProperty("hazelcast.client.event.queue.capacity", "1000000");
                 config.setProperty("hazelcast.client.invocation.timeout.seconds", "120");
-                HazelcastProperties.setAddress(
+                HazelcastProperties.setAddressForLifecycle(
                         Environment.getSystemPropertyOrEnvironment("CLIENT_ADDRESS", "localhost"));
                 config.getNetworkConfig().addAddress(HazelcastProperties.getAddress());
-                HazelcastProperties.setGroupName(Environment.getSystemPropertyOrEnvironment("GROUP_NAME", "dev"));
+                HazelcastProperties.setGroupNameForLifecycle(Environment.getSystemPropertyOrEnvironment("GROUP_NAME", "dev"));
                 config.setClusterName(HazelcastProperties.getGroupName());
                 config.setInstanceName(HazelcastProperties.getGroupName());
             }
@@ -114,7 +117,9 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
                 config.setInstanceName("dev");
             }
 
+            boolean existing = HazelcastClient.getHazelcastClientByName(config.getInstanceName()) != null;
             clientInstance = HazelcastClient.getOrCreateHazelcastClient(config);
+            clientOwned = !existing;
             return true;
         }));
     }
@@ -226,7 +231,7 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
             config.setInstanceName(opts.clusterName());
         }
 
-        HazelcastProperties.setGroupName(opts.clusterName());
+        HazelcastProperties.setGroupNameForLifecycle(opts.clusterName());
 
         // Addresses
         for (String addr : opts.addresses().split(",")) {
@@ -235,7 +240,7 @@ public class HazelcastClientPreStartup implements IGuicePreStartup<HazelcastClie
                 config.getNetworkConfig().addAddress(trimmed);
             }
         }
-        HazelcastProperties.setAddress(opts.addresses().split(",")[0].trim());
+        HazelcastProperties.setAddressForLifecycle(opts.addresses().split(",")[0].trim());
 
         // Connection
         config.getNetworkConfig().setConnectionTimeout(opts.connectionTimeoutMs());

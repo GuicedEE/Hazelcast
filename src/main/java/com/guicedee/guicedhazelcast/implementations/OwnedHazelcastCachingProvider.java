@@ -10,14 +10,18 @@ import javax.cache.spi.CachingProvider;
 import java.net.URI;
 import java.util.Properties;
 
-/** Every JCache overload, including the annotation resolver's default, reuses the lifecycle owner. */
+/**
+ * Every JCache overload, including the annotation resolver's default, reuses the lifecycle owner. The delegate is
+ * built without the instance so that closing the provider never shuts down a borrowed client; instance shutdown
+ * belongs to {@code HazelcastPreDestroy}, which knows whether the lifecycle created it.
+ */
 final class OwnedHazelcastCachingProvider implements CachingProvider {
     private final CachingProvider delegate;
     private final HazelcastInstance instance;
 
     OwnedHazelcastCachingProvider(HazelcastInstance instance, boolean client) {
         this.instance = instance;
-        delegate = client ? new HazelcastClientCachingProvider(instance) : new HazelcastMemberCachingProvider();
+        delegate = client ? new HazelcastClientCachingProvider() : new HazelcastMemberCachingProvider();
     }
 
     public CacheManager getCacheManager(URI uri, ClassLoader loader, Properties properties) {

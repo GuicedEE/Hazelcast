@@ -3,6 +3,7 @@ package com.guicedee.guicedhazelcast.implementations;
 import com.google.inject.Key;
 import com.guicedee.client.IGuiceContext;
 import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
+import com.guicedee.guicedhazelcast.HazelcastProperties;
 import com.guicedee.guicedhazelcast.services.HazelcastClientPreStartup;
 import com.guicedee.guicedhazelcast.services.HazelcastPreStartup;
 import lombok.extern.log4j.Log4j2;
@@ -32,28 +33,39 @@ public class HazelcastPreDestroy implements IGuicePreDestroy<HazelcastPreDestroy
         }
 
         if (HazelcastClientPreStartup.clientInstance != null) {
-            try {
-                HazelcastClientPreStartup.clientInstance.shutdown();
-                log.debug("Hazelcast client instance shut down.");
-            } catch (Exception e) {
-                log.error("Error shutting down Hazelcast client instance", e);
+            if (HazelcastClientPreStartup.clientOwned) {
+                try {
+                    HazelcastClientPreStartup.clientInstance.shutdown();
+                    log.debug("Hazelcast client instance shut down.");
+                } catch (Exception e) {
+                    log.error("Error shutting down Hazelcast client instance", e);
+                }
+            } else {
+                log.debug("Hazelcast client instance is caller supplied; leaving it running.");
             }
             HazelcastClientPreStartup.clientInstance = null;
+            HazelcastClientPreStartup.clientOwned = false;
         }
 
         if (HazelcastPreStartup.instance != null) {
-            try {
-                HazelcastPreStartup.instance.shutdown();
-                log.debug("Hazelcast server instance shut down.");
-            } catch (Exception e) {
-                log.error("Error shutting down Hazelcast server instance", e);
+            if (HazelcastPreStartup.instanceOwned) {
+                try {
+                    HazelcastPreStartup.instance.shutdown();
+                    log.debug("Hazelcast server instance shut down.");
+                } catch (Exception e) {
+                    log.error("Error shutting down Hazelcast server instance", e);
+                }
+            } else {
+                log.debug("Hazelcast server instance is caller supplied; leaving it running.");
             }
             HazelcastPreStartup.instance = null;
+            HazelcastPreStartup.instanceOwned = false;
         }
 
         HazelcastClusterConfigurator.clearManager();
         HazelcastClientPreStartup.resetConfiguration();
         HazelcastPreStartup.resetConfiguration();
+        HazelcastProperties.releaseLifecycleValues();
         log.info("Hazelcast shutdown complete.");
     }
 

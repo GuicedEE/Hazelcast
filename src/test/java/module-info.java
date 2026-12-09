@@ -5,5 +5,6 @@ open module guiced.hazelcast.test {
     requires org.junit.jupiter.api;
 
     provides com.guicedee.client.services.IGuiceDiscovery with
-            com.guicedee.guicedhazelcast.tests.discovery.HazelcastDiscoveryTest.Index;
+            com.guicedee.guicedhazelcast.tests.discovery.HazelcastDiscoveryTest.Index,
+            com.guicedee.guicedhazelcast.tests.reset.HazelcastResetTest.Index;
 }

@@ -132,4 +132,56 @@ public class HazelcastProperties {
     public static void setUseLocalRegionFactory(boolean useLocalRegionFactory) {
         HazelcastProperties.useLocalRegionFactory = useLocalRegionFactory;
     }
+
+    // Lifecycle-owned writes: startup declarations publish address, group name and start-local through
+    // these methods so destroy can return the fields to what the caller had before the generation began.
+    // A field the caller replaced while the generation ran is left untouched.
+    private static boolean ownsAddress;
+    private static String callerAddress;
+    private static String writtenAddress;
+    private static boolean ownsGroupName;
+    private static String callerGroupName;
+    private static String writtenGroupName;
+    private static boolean ownsStartLocal;
+    private static boolean callerStartLocal;
+    private static boolean writtenStartLocal;
+
+    /** Publishes an address declared by the current lifecycle generation. */
+    public static synchronized void setAddressForLifecycle(String address) {
+        if (!ownsAddress) {
+            ownsAddress = true;
+            callerAddress = HazelcastProperties.address;
+        }
+        HazelcastProperties.address = writtenAddress = address;
+    }
+
+    /** Publishes a group name declared by the current lifecycle generation. */
+    public static synchronized void setGroupNameForLifecycle(String groupName) {
+        if (!ownsGroupName) {
+            ownsGroupName = true;
+            callerGroupName = HazelcastProperties.groupName;
+        }
+        HazelcastProperties.groupName = writtenGroupName = groupName;
+    }
+
+    /** Publishes a start-local flag declared by the current lifecycle generation. */
+    public static synchronized void setStartLocalForLifecycle(boolean startLocal) {
+        if (!ownsStartLocal) {
+            ownsStartLocal = true;
+            callerStartLocal = HazelcastProperties.startLocal;
+        }
+        HazelcastProperties.startLocal = writtenStartLocal = startLocal;
+    }
+
+    /** Restores the values that existed before lifecycle-owned writes, unless the caller replaced them since. */
+    public static synchronized void releaseLifecycleValues() {
+        if (ownsAddress && java.util.Objects.equals(HazelcastProperties.address, writtenAddress))
+            HazelcastProperties.address = callerAddress;
+        if (ownsGroupName && java.util.Objects.equals(HazelcastProperties.groupName, writtenGroupName))
+            HazelcastProperties.groupName = callerGroupName;
+        if (ownsStartLocal && HazelcastProperties.startLocal == writtenStartLocal)
+            HazelcastProperties.startLocal = callerStartLocal;
+        ownsAddress = ownsGroupName = ownsStartLocal = false;
+        callerAddress = writtenAddress = callerGroupName = writtenGroupName = null;
+    }
 }
